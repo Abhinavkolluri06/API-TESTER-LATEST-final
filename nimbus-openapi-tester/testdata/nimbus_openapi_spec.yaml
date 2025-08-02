@@ -1,0 +1,2088 @@
+openapi: 3.0.3
+info:
+  title: Nimbus Data Fabric - OpenAPI 3.0
+  description: |-
+    This is the Nimbus based on the OpenAPI 3.0 specification. The DataFabric by Aegion Dynamic is a powerful framework that enables seamless integration and management of data across various systems and platforms. It serves as the foundation for a microsaas framework, allowing developers to build scalable and modular software-as-a-service applications.
+
+    With the DataFabric, you can easily connect, transform, and analyze data from different sources, providing a unified view of your data landscape. It offers a range of features and capabilities, including data synchronization, real-time data processing, and data governance.
+
+    In this version of the DataFabric, we have adopted a design-first approach, allowing for greater flexibility and extensibility. You can contribute to the improvement of the DataFabric by suggesting changes to the API definition or by contributing to the codebase.
+
+    Here are some useful links to get started with the DataFabric:
+    - [DataFabric GitHub repository](https://github.com/aegion-dynamic/framework-backend)
+    - [API definition for the DataFabric](https://github.com/aegion-dynamic/framework-backend/blob/master/src/main/resources/nimbus_openapi_spec.yaml)
+
+  version: '1'
+externalDocs:
+  description: Find out more about Nimbus
+  url: https://aegion-dynamic.gitbook.io/nimbus
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Localhost server
+tags:
+  - name: files
+    description: Operations about files
+  - name: queues
+    description: Operations about queues
+  - name: tasks
+    description: Operations about tasks
+  - name: compute
+    description: Operations that call cloud functions
+  - name: users
+    description: Operations to manage all the users
+  - name: fileserve
+    description: Operations to deliver files to different users
+
+paths:
+  /accesscontrol/endpoint:
+    post:
+      tags:
+        - access-control
+      description: check if user access to a endpoint
+      operationId: checkNimbusEndpointAccess
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckPageAccessRequestBody'
+
+      responses:
+        '200':
+          description: response for check access response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckPageAccessResponse'
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+        '500':
+          description: Error invoking function
+  /accesscontrol/endpoints:
+    get:
+      tags:
+        - access-control
+      summary: Get all enpoint roles access records
+      description: Get all endpoint roles access records
+      operationId: getNimbusAllEndpointAccess
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/endpointRecordResponseBody'
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+        '500':
+          description: Server Error
+  /roles/{userId}:
+    get:
+      tags:
+        - access-control
+      summary: Get user roles for a nimbus user id
+      description: Returns a single task
+      operationId: getNimbusUserRoles
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: response for check access response body
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/userRolesResponseBody'
+                x-content-type: application/json  
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+        '500':
+          description: Error invoking function
+  /roles/attach/{userId}:
+    post:
+      tags:
+        - access-control
+      summary: create a user role mapping
+      description: create a user role mapping
+      operationId: attachNimbusUserRoleMapping
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttachUserRoleRequestBody'
+      responses:
+        '200':
+          description: user-role mapping created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttachUserRoleMapResponseBody'
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+        '500':
+          description: Internal server error
+  /roles/detach/{userId}:
+    post:
+      tags:
+        - access-control
+      summary: detach user from roles
+      description: detach user from roles
+      operationId: detachNimbusUserRoleMapping
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DetachUserRoleRequestBody'
+              
+      responses:
+        '200':
+          description: user-role mapping created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/userRoleMapResponseBody'
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+        '500':
+          description: Internal server error
+  /roles:
+    post:
+      tags:
+        - access-control
+      description: create a role in the system
+      operationId: createNimbusRole
+      requestBody:
+        description: role object to be created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleCreateRequestBody'
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleResponse'
+        '400':
+          description: Invalid input
+        '401':
+          description: unauthorized error
+        '500':
+          description: Internal error
+    get:
+      tags:
+        - access-control
+      summary: Get all roles
+      description: Get all roles
+      operationId: getNimbusAllRoles
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                 $ref: '#/components/schemas/RoleResponse'
+        '400':
+          description: Invalid input
+        '401':
+          description: unauthorized error        
+        '500':
+          description: Server Error
+  
+  /roles/users/{roleName}:
+    get:
+      tags:
+        - access-control
+      summary: Gets all users for a sepecified role that the user passes. This is part of the visibility spec that we are adding to access control and we will be updating with the hierarchical authentication / privilege checking in the future
+      description: Gets all the users with a specified role
+      operationId: getNimbusAllRoleUsers
+      parameters:
+        - name: roleName
+          in: path
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: string
+      
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetNimbusAllRoleUsersResponse'
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error  
+        '404':
+          description: User not authorized to invoke function
+        '500':
+          description: Error invoking function
+      
+  /compute/cloudfn:
+    post:
+      tags:
+        - compute
+      summary: Invokes a cloud function
+      operationId: invokeNimbusCloudFn
+      requestBody:
+        description: Invokes a cloud function
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvokeCloudFnRequestBody'
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvokeCloudFnResponseBody'
+        '400':
+          description: Invaid cloud function
+        '401':
+          description: unauthorized error  
+        '404':
+          description: User not authorized to invoke function
+        '500':
+          description: Error invoking function
+  /file:
+    put:
+      tags:
+        - file
+      summary: Update an existing file
+      description: Update an existing file by Id
+      operationId: updateNimbusFile
+      requestBody:
+        description: Update an existent file in the store
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/File'
+        required: true
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/File'
+        '400':
+          description: Invalid ID supplied
+        '401':
+          description: unauthorized error  
+        '404':
+          description: File not found
+        '422':
+          description: Validation exception
+      security:
+        - nimbus_auth:
+            - write:files
+            - read:files
+    post:
+      tags:
+        - files
+      summary: Add a new file to the store
+      description: Add a new file to the store
+      operationId: addNimbusFile
+      requestBody:
+        description: Create a new file in the store
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FileCreateRequestBody'
+        required: true
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/File'
+        '400':
+          description: Invalid input
+        '401':
+          description: unauthorized error  
+        '422':
+          description: Validation exception
+        '500':
+          description: Error invoking function  
+      security:
+        - nimbus_auth:
+            - write:files
+            - read:files
+  /file/download/{fileId}:
+    get:
+      tags:
+        - file
+      summary: get the download url
+      description: pass the fileid to get the presigned url for download
+      operationId: getNimbusFileDownloadUrl
+      parameters:
+        - name: fileId
+          in: path
+          description: ID of file
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+                    example: abc/def/fgh.txt
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+        '500':
+          description: Error invoking function            
+  /file/findByStatus:
+    get:
+      tags:
+        - file
+      summary: Finds Files by status
+      description: Multiple status values can be provided with comma separated strings
+      operationId: findNimbusFilesByStatus
+      parameters:
+        - name: status
+          in: query
+          description: Status values that need to be considered for filter
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: string
+            default: available
+            enum:
+              - available
+              - pending
+              - sold
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/File'
+                x-content-type: application/json
+        '400':
+          description: Invalid status value
+        '401':
+          description: unauthorized error
+        '500':
+          description: Error invoking function
+      security:
+        - nimbus_auth:
+            - write:files
+            - read:files
+  /file/findByTags:
+    get:
+      tags:
+        - file
+      summary: Finds Files by tags
+      description: Multiple tags can be provided with comma separated strings. Use
+        tag1, tag2, tag3 for testing.
+      operationId: findNimbusFilesByTags
+      parameters:
+        - name: tags
+          in: query
+          description: Tags to filter by
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/File'
+                x-content-type: application/json
+        '400':
+          description: Invalid tag value
+        '401':
+          description: unauthorized error
+        '500':
+          description: Error invoking function
+      security:
+        - nimbus_auth:
+            - write:files
+            - read:files
+  /file/{fileId}:
+    get:
+      tags:
+        - files
+      summary: Find file by ID
+      description: Returns a single file
+      operationId: getNimbusFileById
+      parameters:
+        - name: fileId
+          in: path
+          description: ID of file to return
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/File'
+        '400':
+          description: Invalid ID supplied
+        '401':
+          description: unauthorized error
+        '404':
+          description: File not found
+        '500':
+          description: Error invoking function
+      security:
+        - nimbus_auth:
+            - write:files
+            - read:files
+    post:
+      tags:
+        - file
+      summary: Updates a file in the store with form data
+      description: ''
+      operationId: updateNimbusFileWithForm
+      parameters:
+        - name: fileId
+          in: path
+          description: ID of file that needs to be updated
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+            format: int64
+        - name: name
+          in: query
+          description: Name of file that needs to be updated
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: Status of file that needs to be updated
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetNimbusAllRoleUsersResponse'
+        '400':
+          description: Invalid input
+        '401':
+          description: unauthorized error
+        '500':
+          description: Error invoking function
+      security:
+        - nimbus_auth:
+            - write:files
+            - read:files
+    delete:
+      tags:
+        - files
+      summary: Deletes a file
+      description: delete a file
+      operationId: deleteNimbusFile
+      parameters:
+        - name: fileId
+          in: path
+          description: File id to delete
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetNimbusAllRoleUsersResponse'
+        '400':
+          description: Invalid file value
+        '401':
+          description: unauthorized error
+        '500':
+          description: Error invoking function
+      security:
+        - nimbus_auth:
+            - write:files
+            - read:files
+  /file/presigned/upload:
+    post:
+      tags:
+        - file
+      summary: generate presigned url for object
+      description: generate presigned url for object to be upload to s3
+      operationId: CreateNimbusFileUploadPresignedUrl
+      requestBody:
+        description: creates a presigned url for object upload
+        content: 
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilePresignedUploadRequestBody'
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilePresignedUploadResponseBody'
+        '400':
+          description: bad request
+        '401':
+          description: unauthorized error
+        '500':
+          description: server error
+  /file/upload/presignedrecord:
+    post:
+      tags:
+        - file
+      summary: create record for presigned url
+      description: create record for presigned url
+      operationId: CreateNimbusFilePresignedUploadRecord
+      requestBody:
+        description: creates a presigned url for object upload
+        content: 
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilePresignedUploadRecordRequestBody'
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilePresignedRecordResponseBody'
+        '400':
+          description: bad request
+        '401':
+          description: unauthorized error
+        '500':
+          description: server error
+  /file/{fileId}/uploadImage:
+    post:
+      tags:
+        - file
+      summary: uploads an image
+      description: ''
+      operationId: uploadNimbusbusFile
+      parameters:
+        - name: fileId
+          in: path
+          description: ID of file to update
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+            format: int64
+        - name: additionalMetadata
+          in: query
+          description: Additional Metadata
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+        '500':
+          description: Error invoking function
+      security:
+        - nimbus_auth:
+            - write:files
+            - read:files
+  /queue/{queueId}:
+    put:
+      tags:
+        - queues
+      summary: Rename a queue
+      description: Rename a queue
+      operationId: renameNimbusQueue
+      parameters:
+        - name: queueId
+          in: path
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        description: New name for the queue
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QueueNameRequestBody'
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/queueResponse'
+        '400':
+          description: Invalid ID supplied
+        '401':
+          description: unauthorized error
+        '404':
+          description: Queue not found
+        '500':
+          description: Error invoking function
+      security:
+        - nimbus_auth: []
+    delete:
+      tags:
+        - queues
+      summary: Delete a queue
+      description: Delete a queue
+      operationId: deleteNimbusQueue
+      parameters:
+        - name: queueId
+          in: path
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/queueResponse'
+        '400':
+          description: Invalid ID supplied
+        '401':
+          description: unauthorized error
+        '404':
+          description: Queue not found
+        '500':
+          description: Error invoking function
+      security:
+        - nimbus_auth: []
+  /queue:
+    get:
+      tags:
+        - queues
+      summary: Get all queues
+      description: Get all queues
+      operationId: getNimbusAllQueues
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/queueResponse'
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+        '500':
+          description: Server Error
+    post:
+      tags:
+        - queues
+      summary: Create a new queue
+      description: Create a new queue
+      operationId: createNimbusQueue
+      requestBody:
+        description: Queue object to be created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QueueNameRequestBody'
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/queueResponse'
+        '400':
+          description: Invalid input
+        '401':
+          description: unauthorized error
+        '422':
+          description: Validation exception
+        '500':
+          description: Error invoking function
+      security:
+        - nimbus_auth: []
+  /queue/pop/{queueName}:
+    get:
+      tags:
+        - queues
+      summary: Pop a task
+      description: Pop a task from the task queue
+      operationId: popNimbusTask
+      parameters:
+        - name: queueName
+          in: path
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/taskResponse'
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+        '404':
+          description: No tasks available
+        '500':
+          description: Error invoking function
+      security:
+        - nimbus_auth: []
+  /task/{queueName}:
+    get:
+      tags:
+        - tasks
+      summary: Get all tasks from a queue
+      description: Get all tasks
+      operationId: getAllNimbusTasks
+      parameters:
+        - name: queueName
+          in: path
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/taskResponse'
+                x-content-type: application/json
+        '400':
+          description: Invalid queuename supplied
+        '401':
+          description: unauthorized error
+        '404':
+          description: Task not found
+        '500':
+          description: Error invoking function
+      security:
+        - nimbus_auth: []
+  /task:
+    post:
+      tags:
+        - tasks
+      summary: Create a new task
+      description: Create a new task
+      operationId: createNimbusTask
+      requestBody:
+        description: Task object to be created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskAddToQueueRequestBody'
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/taskResponse'
+        '400':
+          description: Invalid input
+        '401':
+          description: unauthorized error
+        '422':
+          description: Validation exception
+        '500':
+          description: Error invoking function
+      security:
+        - nimbus_auth: []
+  /task/{taskId}:
+    get:
+      tags:
+        - tasks
+      summary: Get task by ID
+      description: Returns a single task
+      operationId: getNimbusTaskById
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/taskResponse'
+        '400':
+          description: Invalid ID supplied
+        '401':
+          description: unauthorized error
+        '404':
+          description: Task not found
+        '500':
+          description: Error invoking function
+      security:
+        - nimbus_auth: []
+    put:
+      tags:
+        - tasks
+      summary: Update task
+      description: Update an existing task by ID
+      operationId: updateNimbusTask
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        description: Update an existing task in the store
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdateRequestBody'
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/taskResponse'
+        '400':
+          description: Invalid ID supplied
+        '401':
+          description: unauthorized error
+        '404':
+          description: Task not found
+        '500':
+          description: Error invoking function
+      security:
+        - nimbus_auth: []
+    delete:
+      tags:
+        - tasks
+      summary: Delete task
+      description: Delete a task by ID
+      operationId: deleteNimbusTask
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/taskResponse'
+        '400':
+          description: Invalid ID supplied
+        '401':
+          description: unauthorized error
+        '404':
+          description: Task not found
+        '500':
+          description: Error invoking function
+      security:
+        - nimbus_auth: []
+  /task/{taskId}/status:
+    get:
+      tags:
+        - tasks
+      summary: Get task status
+      description: Get the status of a task by ID
+      operationId: getNimbusTaskStatus
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskStatus'
+        '400':
+          description: Invalid ID supplied
+        '401':
+          description: unauthorized error
+        '404':
+          description: Task not found
+        '500':
+          description: Error invoking function
+      security:
+        - nimbus_auth: []
+  /caches/{memo}:
+    get:
+      tags:
+        - caches
+      summary: Retrieve a list of cache records
+      description: Get a list of cache records based on memo and lookupKey
+      operationId: getNimbusCache
+      parameters:
+        - name: memo
+          in: path
+          description: Variable name/collection name
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: string
+        - name: lookupkey
+          in: query
+          description: Variable name/collection name
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of cache records retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CacheRecordBody'
+                x-content-type: application/json
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+        '404':
+          description: No cache records found
+        '500':
+          description: Internal server error
+  /caches:
+    post:
+      tags:
+        - caches
+      summary: Create a cache record
+      description: Create a new cache record by providing all the necessary details in
+        the request body
+      operationId: createNimbusCache
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCacheRecordRequestBody'
+        required: true
+      responses:
+        '200':
+          description: Cache record created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CacheRecordBody'
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+        '500':
+          description: Internal server error
+  /caches/{id}:
+    delete:
+      tags:
+        - caches
+      summary: Delete a cache record
+      description: Delete a cache record based on the unique lookupKey
+      operationId: deleteNimbusCache
+      parameters:
+        - name: id
+          in: path
+          description: Primary key of table
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+            format: int64
+
+      responses:
+        '200':
+          description: Cache record deleted successfully
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+        '404':
+          description: Cache record not found
+        '500':
+          description: Internal server error
+  /fileserve:
+    post:
+      summary: Create a new file serve link
+      operationId: createNimbusFileServe
+      tags:
+        - fileserve
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - fileId
+              properties:
+                fileId:
+                  type: integer
+                  format: int64
+                password:
+                  type: string
+                  nullable: true
+                maxDownloads:
+                  type: integer
+                  default: -1
+                expiry:
+                  type: string
+                  format: date-time
+                  nullable: true
+                accessPastVersions:
+                  type: boolean
+                  default: false
+      responses:
+        '200':
+          description: File serve created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileServeResponse'
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+        '500':
+          description: Error invoking function
+  /fileserve/{fileserveId}:
+    delete:
+      summary: Delete a file serve link
+      operationId: deleteNimbusFileServe
+      tags:
+        - fileserve
+      parameters:
+        - name: fileserveId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: File serve deleted successfully
+        '404':
+          description: File serve not found
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetNimbusAllRoleUsersResponse'
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+        '500':
+          description: Error invoking function
+    put:
+      summary: Update a file serve link
+      operationId: updateNimbusFileServe
+      tags:
+        - fileserve
+      parameters:
+        - name: fileserveId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+                  nullable: true
+                maxDownloads:
+                  type: integer
+                expiry:
+                  type: string
+                  format: date-time
+                  nullable: true
+                accessPastVersions:
+                  type: boolean
+      responses:
+        '200':
+          description: File serve updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileServeResponse'
+        '400':
+          description: Bad request        
+        '401':
+          description: unauthorized error
+        '500':
+          description: Error invoking function        
+
+  /fileserve/{fileserveId}/download:
+    get:
+      summary: Generate a download link for a file
+      operationId: downloadNimbusFileServe
+      tags:
+        - fileserve
+      parameters:
+        - name: fileserveId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: password
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: version
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Download link generated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DownloadResponse'
+        '403':
+          description: Download limit reached or file expired
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+        '500':
+          description: Error invoking function  
+
+  /fileserve/{fileserveId}/verify:
+    post:
+      summary: Verify a password for a file serve link
+      operationId: verifyNimbuFileServePassword
+      tags:
+        - fileserve
+      parameters:
+        - name: fileserveId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Password verification result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid:
+                    type: boolean
+        '401':
+          description: Invalid password
+        '403':
+          description: Download link has expired or download limit reached
+        '404':
+          description: File serve not found
+        '400':
+          description: Bad request
+        '500':
+          description: Error invoking function  
+  /users:
+    post:
+      summary: Create a new Nimbus user and create user in cognito
+      operationId: createNimbusUser
+      tags:
+        - users
+      requestBody:
+        description: User information for creating a new Cognito user
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateNimbusUserRequestBody'
+        required: true
+      responses:
+        '200':
+          description: Successfully created user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NimbusUserResponseBody'
+        '400':
+          description: Invalid input
+        '500':
+          description: Internal server error
+        '401':
+          description: unauthorized error
+    get:
+      summary: Retrieve a list of Cognito users
+      operationId: getNimbusCognitoUsers
+      tags:
+        - users
+      parameters:
+        - name: limit
+          in: query
+          description: Maximum number of users to return
+          required: false
+          schema:
+            type: integer
+            example: 10
+        - name: offset
+          in: query
+          description: Number of users to skip before starting to collect the result set
+          required: false
+          schema:
+            type: integer
+            example: 0
+      responses:
+        '200':
+          description: A list of Cognito users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NimbusUserResponseBody'
+        '500':
+          description: Internal server error
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+    put:
+      summary: user last name or first name
+      operationId: UpdateNimbusUserInformation
+      tags:
+        - users
+      parameters:
+        - name: email
+          in: query
+          description: email of user is neccessary for doing cognito actions
+          required: true
+          schema:
+            type: string
+            example: johndoe@mail.co
+      requestBody:
+        description: Update an existent user lastname and firstname
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateNimbusUserRequestBody'
+        required: true
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NimbusUserResponseBody'
+        '400':
+          description: Invalid ID supplied
+        '500':
+          description: server error
+        '401':
+          description: unauthorized error
+  /users/{id}:
+    delete:
+      summary: Delete a Cognito user by ID
+      operationId: deleteNimbusUser
+      tags:
+        - users
+      parameters:
+        - name: id
+          in: path
+          description: Unique identifier of the Cognito user
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      responses:
+        '204':
+          description: Successfully deleted user
+        '404':
+          description: User not found
+        '500':
+          description: Internal server error
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+    get:
+      summary: Retrieve a user using nimbus user id
+      operationId: getNimbusUsersInformation
+      tags:
+        - users
+      parameters:
+        - name: id
+          in: path
+          description: id of the user
+          required: true
+          schema:
+            type: integer
+            example: 10
+            format: int64
+      responses:
+        '200':
+          description: user information 
+          content:
+            application/json:
+              schema:
+                  $ref: '#/components/schemas/NimbusUserResponseBody'
+        '500':
+          description: Internal server error
+        '400':
+          description: Bad request
+        '401':
+          description: unauthorized error
+    
+
+  /email/basic:
+    post:
+      summary: Send a basic email
+      operationId: sendBasicEmail
+      tags:
+        - Email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fromEmail:
+                  $ref: '#/components/schemas/EmailObject'
+                toEmail:
+                  type: array
+                  description: List of recipients
+                  items:
+                    $ref: '#/components/schemas/EmailObject'
+                  minItems: 1
+                subject:
+                  type: string
+                  description: Subject of the email
+                body:
+                  type: string
+                  description: Raw body text of the email
+              required:
+                - toEmail
+                - body
+                - subject
+      responses:
+        '200':
+          description: Email sent successfully
+        '400':
+          description: Invalid email address or other error
+        '401':
+          description: unauthorized error
+        '500':
+          description: Error invoking function  
+components:
+  schemas:
+    endpointRecordResponseBody:
+      type: object
+      additionalProperties:
+        $ref: '#/components/schemas/EndpointAbility'
+      example:
+        "example/path":
+          viewer: true
+          contributor: false
+          admin: false
+    userRolesResponseBody:
+      type: string
+      description: role of user
+    userRoleMapResponseBody:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique id of the file object
+          format: int64
+        userId:
+          type: integer
+          description: nimbus user id
+          format: int64
+        roleName:
+          type: string
+          description: user assigned role
+        createdAt:
+          type: string
+          description: user role map creation time-date
+          format: date-time
+        updatedAt:
+          type: string
+          description: user role map updated time-date
+          format: date-time
+    AttachUserRoleMapResponseBody:
+      type: array
+      items:
+        $ref: '#/components/schemas/userRoleMapResponseBody'
+      x-content-type: application/json
+    CheckPageAccessRequestBody:
+      type: object
+      properties:
+        path:
+          type: string
+          description: relative url path that we want to check to see what abilities the
+            user has
+      required:
+        - path
+    EndpointAbility:
+      type: object
+      properties:
+        viewer:
+          type: boolean
+          description: if the user has viewer ability
+        contributor:
+          type: boolean
+          description: if the user has contributor ability
+        admin:
+          type: boolean
+          description: if the user has admin ability
+      required:
+        - viewer
+        - contributor
+        - admin
+    CheckPageAccessResponse:
+      $ref: '#/components/schemas/EndpointAbility'
+
+    RoleCreateRequestBody:
+      type: object
+      properties:
+        roleName:
+          type: string
+          description: Name of the role
+      required:
+        - roleName
+    RoleResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique id of the role
+          format: int64
+        roleName:
+          type: string
+          description: Name of the role
+        createdAt:
+          type: string
+          description: role creation time-date
+          format: date-time
+        updatedAt:
+          type: string
+          description: role creation time-date
+          format: date-time
+      example:
+        id: 0
+        roleName: user
+        createdAt: 2000-01-23T04:56:07.000+00:00
+        updatedAt: 2000-01-23T04:56:07.000+00:00
+    EmailObject:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Recipient's name
+        email:
+          type: string
+          description: Recipient's email address
+      required:
+        - email
+
+    InvokeCloudFnRequestBody:
+      type: object
+      properties:
+        functionName:
+          type: string
+          description: Name of the function
+        moduleName:
+          type: string
+          description: Name of the python module
+        argumentValues:
+          type: object
+          additionalProperties:
+            type: string
+          description: Array of arguments
+        argumentTypes:
+          type: object
+          additionalProperties:
+            type: string
+          description: Map of argument types
+        returnType:
+          type: string
+          description: Return type of the function
+
+    InvokeCloudFnResponseBody:
+      type: object
+      properties:
+        resultValues:
+          type: object
+          additionalProperties:
+            type: string
+          description: Key value pair or responses that the cloud function will return
+        resultTypes:
+          type: object
+          additionalProperties:
+            type: string
+          description: Key value pair of the response types that the cloud function will
+            return
+    FileCreateRequestBody:
+      type: object
+      properties:
+
+        files:
+          type: string
+          format: binary
+          description: The file to be uploaded
+
+        metadata:
+          type: object
+          description: Optional metadata associated with the file (JSON format)
+          nullable: true
+      example:
+        fileName: Choose File
+
+        metadata: {}
+    File:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique id of the file object
+          format: int64
+        fileName:
+          type: string
+          description: Name of file
+        fileURI:
+          type: string
+          description: URI of the file
+          nullable: true
+        fileSize:
+          type: integer
+          description: Size of the file in bytes
+          format: int64
+        fileExt:
+          type: string
+          description: extension of file
+
+        createdAt:
+          type: string
+          description: Time when the file object was created
+          format: date-time
+        metadata:
+          type: object
+          description: Optional metadata associated with the file (JSON format)
+          nullable: true
+      example:
+        createdAt: 2000-01-23T04:56:07.000+00:00
+        fileName: fileName
+        metadata: {}
+        fileSize: 6
+        fileURI: fileURI
+        id: 0
+    FilePresignedUploadRecordRequestBody:
+      type: object
+      properties:
+        fileName:
+          type: string
+          description: Name of file
+        fileURI:
+          type: string
+          description: URI of the file
+          nullable: true
+        fileSize:
+          type: integer
+          description: Size of the file in bytes
+          format: int64
+        fileExt:
+          type: string
+          description: extension of file
+        fileType:
+          type: string
+          description: type of file
+      example:
+        fileName: fileName
+        fileSize: 6
+        fileURI: fileURI
+        fileExt: fileExt
+        fileType: fileType
+    FilePresignedUploadRequestBody:
+      type: object
+      properties:
+        objectKey:
+          type: string
+          description: object key for presigned url
+      example:
+        objectKey: user123/files/data.pdf
+    FilePresignedRecordResponseBody:
+      type: object
+      properties:
+        fileId:
+          type: integer
+          description: FileObjectID that can be used to download using the fileapi
+            
+    FilePresignedUploadResponseBody:
+      type: object
+      properties:
+        PresignedURL:
+          type: string
+          description: Generated Presigned url
+    taskResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique ID of the task
+          format: int64
+        status:
+          type: string
+          description: Current status of task
+          enum:
+            - TO_DO
+            - IN_PROGRESS
+            - DONE
+        createdAt:
+          type: string
+          description: Task creation time-date
+          format: date-time
+        startedAt:
+          type: string
+          description: task starting time
+          format: date-time
+        completedAt:
+          type: string
+          description: task completion time-date
+          format: date-time
+        payload:
+          type: string
+          description: data regarding task
+        queueId:
+          type: integer
+          description: queueID to which task belongs
+          format: int64
+      example:
+        createdAt: 2000-01-23T04:56:07.000+00:00
+        queueId: 6
+        completedAt: 2000-01-23T04:56:07.000+00:00
+        payload: payload
+        startedAt: 2000-01-23T04:56:07.000+00:00
+        id: 0
+        status: TO_DO
+    TaskUpdateRequestBody:
+      type: object
+      properties:
+        status:
+          type: string
+          description: Current status of task
+          enum:
+            - TO_DO
+            - IN_PROGRESS
+            - DONE
+      example:
+        status: TO_DO
+      required:
+        - status
+    TaskAddToQueueRequestBody:
+      type: object
+      properties:
+        payload:
+          type: string
+          description: data regarding task
+        queueName:
+          type: string
+          description: queuename to which task belongs
+      required:
+        - payload
+        - queueName
+      example:
+        queueName: patient
+        payload: payload
+    queueResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique id of the queue
+          format: int64
+        queueName:
+          type: string
+          description: Name of the queue
+        createdAt:
+          type: string
+          description: Task creation time-date
+          format: date-time
+      example:
+        queueName: queueName
+        id: 0
+        createdAt: 2000-01-23T04:56:07.000+00:00
+    CacheRecordBody:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: primary key of the table
+          format: int64
+        memo:
+          type: string
+          description: Variable name/collection name
+        payload:
+          type: string
+          description: Actual data to be stored
+        startDate:
+          type: string
+          description: Start date of the validity period
+          format: date-time
+        endDate:
+          type: string
+          description: End date of the validity period
+          format: date-time
+        lookupKey:
+          type: string
+          description: Unique string to look up within a collection
+      example:
+        id: 0
+        memo: memo
+        payload: payload
+        endDate: 2000-01-23T04:56:07.000+00:00
+        startDate: 2000-01-23T04:56:07.000+00:00
+        lookupKey: lookupKey
+    CreateCacheRecordRequestBody:
+      type: object
+      properties:
+        memo:
+          type: string
+          description: Variable name/collection name
+        payload:
+          type: string
+          description: Actual data to be stored
+        startDate:
+          type: string
+          description: Start date of the validity period
+          format: date-time
+        endDate:
+          type: string
+          description: End date of the validity period
+          format: date-time
+        lookupKey:
+          type: string
+          description: Unique string to look up within a collection
+      required:
+        - memo
+        - payload
+        - startDate
+        - endDate
+        - lookupKey
+      example:
+        memo: memo
+        payload: payload
+        endDate: 2000-01-23T04:56:07.000+00:00
+        startDate: 2000-01-23T04:56:07.000+00:00
+        lookupKey: lookupKey
+    ApiResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        type:
+          type: string
+        message:
+          type: string
+      example:
+        code: 0
+        type: type
+        message: message
+      xml:
+        name: '##default'
+    QueueNameRequestBody:
+      type: object
+      properties:
+        queueName:
+          type: string
+          description: Name of the queue
+    TaskStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          description: Current status of task
+      example:
+        status: status
+    FileServeResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        fileId:
+          type: integer
+          format: int64
+        createdByUserId:
+          type: integer
+          format: int64
+        password:
+          type: boolean
+          description: Whether a password is set (true) or not (false)
+        maxDownloads:
+          type: integer
+        downloadsCount:
+          type: integer
+        expiry:
+          type: string
+          format: date-time
+          nullable: true
+        accessPastVersions:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        shareUrl:
+          type: string
+          description: URL that can be shared with external users
+
+    DownloadResponse:
+      type: object
+      properties:
+        url:
+          type: string
+          description: Pre-signed URL for downloading the file
+        filename:
+          type: string
+        expires:
+          type: string
+          format: date-time
+    CreateNimbusUserRequestBody:
+      type: object
+      properties:
+        first_name:
+          type: string
+          example: John
+        last_name:
+          type: string
+          example: Doe
+        email:
+          type: string
+          format: email
+          example: john.doe@example.com
+        phone:
+          type: string
+          example: '+1234567890'
+      required:
+        - first_name
+        - last_name
+        - email
+        - phone
+
+    UserRolesArray:
+      type: array
+      items:
+        type: string
+
+    AttachUserRoleRequestBody:
+      $ref: '#/components/schemas/UserRolesArray'
+  
+    DetachUserRoleRequestBody:
+      $ref: '#/components/schemas/UserRolesArray'
+  
+    NimbusUserResponseBody:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        first_name:
+          type: string
+          example: John
+        last_name:
+          type: string
+          example: Doe
+        email:
+          type: string
+          format: email
+          example: john.doe@example.com
+        phone:
+          type: string
+          example: '+1234567890'
+        created_time:
+          type: string
+          format: date-time
+          example: '2025-04-07T16:22:40Z'
+        updated_time:
+          type: string
+          format: date-time
+          example: '2025-04-07T16:22:40Z'
+      required:
+        - id
+        - first_name
+        - last_name
+        - email
+        - phone
+        - updated_time
+        - created-time
+    GetNimbusAllRoleUsersResponse:
+      type: array
+      items:
+        type: integer
+        format: int64
+    UpdateNimbusUserRequestBody:
+      type: object
+      properties:
+        firstname:
+          type: string
+          example: John
+        lastname:
+          type: string
+          example: Doe
+      required:
+        - id
+        - first_name
+        - last_name
+    

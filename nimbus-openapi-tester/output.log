@@ -1,0 +1,388 @@
+
+🔗 Request: POST http://localhost:8080/api/v1/file/presigned/upload
+📦 Body: {"objectKey":"user123/files/data.pdf"}
+✅ Response [200]: "http://localhost:9000/datafabric/user123/files/data.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256\u0026X-Amz-Credential=AKIAU6GD2UDPH6SHO6W6%2F20250605%2Fus-east-1%2Fs3%2Faws4_request\u0026X-Amz-Date=20250605T070959Z\u0026X-Amz-Expires=3600\u0026X-Amz-SignedHeaders=host\u0026X-Amz-Signature=9146e7e9d64f84b2ee4818b8c347184d3eeb93ba38c465655e520d99e71d319c"
+
+⚠️  Validation failed: response does not match schema: value must be an object
+Schema:
+  {
+    "properties": {
+      "PresignedURL": {
+        "description": "Generated Presigned url",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  }
+
+Value:
+  "http://localhost:9000/datafabric/user123/files/data.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256\u0026X-Amz-Credential=AKIAU6GD2UDPH6SHO6W6%2F20250605%2Fus-east-1%2Fs3%2Faws4_request\u0026X-Amz-Date=20250605T070959Z\u0026X-Amz-Expires=3600\u0026X-Amz-SignedHeaders=host\u0026X-Amz-Signature=9146e7e9d64f84b2ee4818b8c347184d3eeb93ba38c465655e520d99e71d319c"
+
+✖ Error building body for POST /roles/detach/{userId}: unable to generate example body from schema
+
+🔗 Request: GET http://localhost:8080/api/v1/file/download/123
+✅ Response [500]: Failed to find the file object record
+
+⚠️  Validation failed: no matching response schema for status 500
+
+🔗 Request: DELETE http://localhost:8080/api/v1/fileserve/123
+✅ Response [500]: Failed to delete file serve link
+
+⚠️  Validation failed: no matching response schema for status 500
+
+🔗 Request: PUT http://localhost:8080/api/v1/fileserve/123
+📦 Body: {"accessPastVersions":true,"expiry":"example","maxDownloads":123,"password":"example"}
+✅ Response [400]: Failed to decode request body
+
+⚠️  Validation failed: no matching response schema for status 400
+
+🔗 Request: GET http://localhost:8080/api/v1/queue/pop/example
+✖ Request failed: Get "http://localhost:8080/api/v1/queue/pop/example": EOF
+
+🔗 Request: POST http://localhost:8080/api/v1/fileserve/123/verify
+📦 Body: {"password":"example"}
+✅ Response [500]: Failed to verify password
+
+⚠️  Validation failed: no matching response schema for status 500
+
+🔗 Request: GET http://localhost:8080/api/v1/accesscontrol/endpoints
+✅ Response [200]: [{"/enquiries":{"admin":false,"contributor":true,"viewer":true}},{"/customers":{"admin":false,"contributor":true,"viewer":true}},{"/orders":{"admin":false,"contributor":true,"viewer":true}},{"/ports-of-supply":{"admin":false,"contributor":true,"viewer":true}},{"/vessels":{"admin":false,"contributor":true,"viewer":true}},{"/traders":{"admin":false,"contributor":true,"viewer":true}}]
+
+⚠️  Validation failed: response does not match schema: value must be an object
+Schema:
+  {
+    "additionalProperties": {
+      "$ref": "#/components/schemas/EndpointAbility"
+    },
+    "example": {
+      "example/path": {
+        "admin": false,
+        "contributor": false,
+        "viewer": true
+      }
+    },
+    "type": "object"
+  }
+
+Value:
+  [
+    {
+      "/enquiries": {
+        "admin": false,
+        "contributor": true,
+        "viewer": true
+      }
+    },
+    {
+      "/customers": {
+        "admin": false,
+        "contributor": true,
+        "viewer": true
+      }
+    },
+    {
+      "/orders": {
+        "admin": false,
+        "contributor": true,
+        "viewer": true
+      }
+    },
+    {
+      "/ports-of-supply": {
+        "admin": false,
+        "contributor": true,
+        "viewer": true
+      }
+    },
+    {
+      "/vessels": {
+        "admin": false,
+        "contributor": true,
+        "viewer": true
+      }
+    },
+    {
+      "/traders": {
+        "admin": false,
+        "contributor": true,
+        "viewer": true
+      }
+    }
+  ]
+
+
+🔗 Request: GET http://localhost:8080/api/v1/file/findByTags
+✅ Response [200]: 
+⚠️  Validation failed: invalid JSON: unexpected end of JSON input
+
+🔗 Request: GET http://localhost:8080/api/v1/roles
+✅ Response [200]: [{"createdAt":"2025-06-02T10:34:59.953069Z","id":1,"roleName":"trader","updatedAt":"2025-06-02T10:34:59.953069Z"},{"createdAt":"2025-06-02T10:35:00.054973Z","id":2,"roleName":"superadmin","updatedAt":"2025-06-02T10:35:00.054973Z"},{"createdAt":"2025-06-02T10:35:00.239227Z","id":3,"roleName":"admin","updatedAt":"2025-06-02T10:35:00.239227Z"},{"createdAt":"2025-06-03T13:36:44.324951Z","id":4,"roleName":"example","updatedAt":"2025-06-03T13:36:44.324951Z"}]
+
+⚠️  Validation failed: response does not match schema: value must be an object
+Schema:
+  {
+    "example": {
+      "createdAt": "2000-01-23T04:56:07Z",
+      "id": 0,
+      "roleName": "user",
+      "updatedAt": "2000-01-23T04:56:07Z"
+    },
+    "properties": {
+      "createdAt": {
+        "description": "role creation time-date",
+        "format": "date-time",
+        "type": "string"
+      },
+      "id": {
+        "description": "Unique id of the role",
+        "format": "int64",
+        "type": "integer"
+      },
+      "roleName": {
+        "description": "Name of the role",
+        "type": "string"
+      },
+      "updatedAt": {
+        "description": "role creation time-date",
+        "format": "date-time",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  }
+
+Value:
+  [
+    {
+      "createdAt": "2025-06-02T10:34:59.953069Z",
+      "id": 1,
+      "roleName": "trader",
+      "updatedAt": "2025-06-02T10:34:59.953069Z"
+    },
+    {
+      "createdAt": "2025-06-02T10:35:00.054973Z",
+      "id": 2,
+      "roleName": "superadmin",
+      "updatedAt": "2025-06-02T10:35:00.054973Z"
+    },
+    {
+      "createdAt": "2025-06-02T10:35:00.239227Z",
+      "id": 3,
+      "roleName": "admin",
+      "updatedAt": "2025-06-02T10:35:00.239227Z"
+    },
+    {
+      "createdAt": "2025-06-03T13:36:44.324951Z",
+      "id": 4,
+      "roleName": "example",
+      "updatedAt": "2025-06-03T13:36:44.324951Z"
+    }
+  ]
+
+
+🔗 Request: POST http://localhost:8080/api/v1/roles
+📦 Body: {"roleName":"example"}
+✅ Response [500]: failed to create role
+
+✅ Schema validated successfully
+
+🔗 Request: POST http://localhost:8080/api/v1/task
+📦 Body: {"payload":"payload","queueName":"patient"}
+✅ Response [500]: failed to decode request body
+
+⚠️  Validation failed: no matching response schema for status 500
+
+🔗 Request: GET http://localhost:8080/api/v1/caches/example
+✖ Request failed: Get "http://localhost:8080/api/v1/caches/example": EOF
+
+🔗 Request: GET http://localhost:8080/api/v1/task/123/status
+✅ Response [500]: failed to retrive task status
+
+⚠️  Validation failed: no matching response schema for status 500
+
+🔗 Request: POST http://localhost:8080/api/v1/file
+✅ Response [400]: Error Parsing Multipart Form
+Failed to handle file upload
+
+✅ Schema validated successfully
+
+🔗 Request: PUT http://localhost:8080/api/v1/file
+📦 Body: {"createdAt":"2000-01-23T04:56:07Z","fileName":"fileName","fileSize":6,"fileURI":"fileURI","id":0,"metadata":{}}
+✅ Response [200]: 
+⚠️  Validation failed: invalid JSON: unexpected end of JSON input
+
+🔗 Request: POST http://localhost:8080/api/v1/file/123/uploadImage
+✅ Response [200]: 
+⚠️  Validation failed: invalid JSON: unexpected end of JSON input
+
+🔗 Request: POST http://localhost:8080/api/v1/accesscontrol/endpoint
+📦 Body: {"path":"example"}
+✅ Response [500]: no ability records found for the path
+
+⚠️  Validation failed: no matching response schema for status 500
+
+🔗 Request: GET http://localhost:8080/api/v1/roles/users/example
+✅ Response [200]: null
+
+⚠️  Validation failed: response does not match schema: Value is not nullable
+Schema:
+  {
+    "items": {
+      "format": "int64",
+      "type": "integer"
+    },
+    "type": "array"
+  }
+
+Value:
+  null
+
+
+🔗 Request: DELETE http://localhost:8080/api/v1/file/123
+✅ Response [500]: Failed to handle file deletion
+
+⚠️  Validation failed: no matching response schema for status 500
+
+🔗 Request: GET http://localhost:8080/api/v1/file/123
+✅ Response [500]: Failed to find the file object record
+
+⚠️  Validation failed: no matching response schema for status 500
+
+🔗 Request: POST http://localhost:8080/api/v1/file/123
+✅ Response [200]: 
+⚠️  Validation failed: no matching response schema for status 200
+
+🔗 Request: GET http://localhost:8080/api/v1/task/example
+✅ Response [400]: Invalid format for parameter taskId: error binding string parameter: strconv.ParseInt: parsing "example": invalid syntax
+
+✅ Schema validated successfully
+
+🔗 Request: POST http://localhost:8080/api/v1/compute/cloudfn
+📦 Body: {"argumentTypes":null,"argumentValues":null,"functionName":"example","moduleName":"example","returnType":"example"}
+✅ Response [200]: 
+⚠️  Validation failed: invalid JSON: unexpected end of JSON input
+
+🔗 Request: GET http://localhost:8080/api/v1/queue
+✅ Response [200]: [{"createdAt":"2025-06-03T13:36:44.435127Z","id":1,"queueName":"example"}]
+
+⚠️  Validation failed: response does not match schema: value must be an object
+Schema:
+  {
+    "example": {
+      "createdAt": "2000-01-23T04:56:07Z",
+      "id": 0,
+      "queueName": "queueName"
+    },
+    "properties": {
+      "createdAt": {
+        "description": "Task creation time-date",
+        "format": "date-time",
+        "type": "string"
+      },
+      "id": {
+        "description": "Unique id of the queue",
+        "format": "int64",
+        "type": "integer"
+      },
+      "queueName": {
+        "description": "Name of the queue",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  }
+
+Value:
+  [
+    {
+      "createdAt": "2025-06-03T13:36:44.435127Z",
+      "id": 1,
+      "queueName": "example"
+    }
+  ]
+
+
+🔗 Request: POST http://localhost:8080/api/v1/queue
+📦 Body: {"queueName":"example"}
+✖ Request failed: Post "http://localhost:8080/api/v1/queue": EOF
+
+🔗 Request: POST http://localhost:8080/api/v1/caches
+📦 Body: {"endDate":"2000-01-23T04:56:07Z","lookupKey":"lookupKey","memo":"memo","payload":"payload","startDate":"2000-01-23T04:56:07Z"}
+✅ Response [500]: Failed to add cache record: ERROR: duplicate key value violates unique constraint "cache_index" (SQLSTATE 23505)
+
+✅ Schema validated successfully
+✖ Error building body for POST /roles/attach/{userId}: unable to generate example body from schema
+
+🔗 Request: GET http://localhost:8080/api/v1/fileserve/123/download
+✅ Response [500]: Failed to generate download link
+
+⚠️  Validation failed: no matching response schema for status 500
+
+🔗 Request: POST http://localhost:8080/api/v1/fileserve
+📦 Body: {"accessPastVersions":true,"expiry":"example","fileId":123,"maxDownloads":123,"password":"example"}
+✅ Response [400]: Failed to decode request body
+
+⚠️  Validation failed: no matching response schema for status 400
+
+🔗 Request: PUT http://localhost:8080/api/v1/queue/123
+📦 Body: {"queueName":"example"}
+✖ Request failed: Put "http://localhost:8080/api/v1/queue/123": EOF
+
+🔗 Request: DELETE http://localhost:8080/api/v1/queue/123
+✅ Response [500]: Failed to delete queue
+
+⚠️  Validation failed: no matching response schema for status 500
+
+🔗 Request: POST http://localhost:8080/api/v1/file/upload/presignedrecord
+📦 Body: {"fileExt":"fileExt","fileName":"fileName","fileSize":6,"fileType":"fileType","fileURI":"fileURI"}
+✅ Response [500]: Failed to create file object record
+
+✅ Schema validated successfully
+
+🔗 Request: GET http://localhost:8080/api/v1/file/findByStatus
+✅ Response [200]: 
+⚠️  Validation failed: invalid JSON: unexpected end of JSON input
+
+🔗 Request: DELETE http://localhost:8080/api/v1/caches/123
+✅ Response [500]: Failed to delete cache record: sql: no rows in result set
+
+✅ Schema validated successfully
+
+🔗 Request: GET http://localhost:8080/api/v1/roles/example
+✅ Response [200]: []
+
+✅ Schema validated successfully
+
+🔗 Request: POST http://localhost:8080/api/v1/email/basic
+📦 Body: {"body":"example","fromEmail":null,"subject":"example","toEmail":[]}
+✖ Request failed: Post "http://localhost:8080/api/v1/email/basic": EOF
+
+🔗 Request: DELETE http://localhost:8080/api/v1/userss/123
+✅ Response [501]: 
+⚠️  Validation failed: no matching response schema for status 501
+
+🔗 Request: DELETE http://localhost:8080/api/v1/task/123
+✅ Response [500]: failed to Delete task from queue:
+
+⚠️  Validation failed: no matching response schema for status 500
+
+🔗 Request: GET http://localhost:8080/api/v1/task/123
+✅ Response [500]: failed to retrive task 
+
+⚠️  Validation failed: no matching response schema for status 500
+
+🔗 Request: PUT http://localhost:8080/api/v1/task/123
+📦 Body: {"status":"TO_DO"}
+✅ Response [500]: failed to Update task
+
+⚠️  Validation failed: no matching response schema for status 500
+
+🔗 Request: GET http://localhost:8080/api/v1/users
+✅ Response [501]: 
+⚠️  Validation failed: no matching response schema for status 501
+
+🔗 Request: POST http://localhost:8080/api/v1/users
+📦 Body: {"email":"example","first_name":"example","last_name":"example","phone":"example"}
+✅ Response [400]: failed to decode request body
+
+✅ Schema validated successfully
